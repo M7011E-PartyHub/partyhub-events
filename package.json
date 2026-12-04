@@ -1,0 +1,35 @@
+{
+  "name": "@partyhub/events",
+  "version": "1.0.0",
+  "description": "Shared RabbitMQ event bus and typed event contracts for PartyHub",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "type": "commonjs",
+  "scripts": {
+    "build": "tsc",
+    "prepare": "npm run build",
+    "example:consumer": "tsx examples/consumer.ts",
+    "example:publisher": "tsx examples/publisher.ts"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/M7011E-PartyHub/partyhub-events.git"
+  },
+  "bugs": {
+    "url": "https://github.com/M7011E-PartyHub/partyhub-events/issues"
+  },
+  "homepage": "https://github.com/M7011E-PartyHub/partyhub-events#readme",
+  "license": "ISC",
+  "dependencies": {
+    "amqplib": "^2.4.2"
+  },
+  "devDependencies": {
+    "@types/amqplib": "^0.10.8",
+    "@types/node": "^26.6.11",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
