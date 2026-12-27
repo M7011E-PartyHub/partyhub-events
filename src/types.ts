@@ -23,6 +23,7 @@ export interface EventEnvelope<TData = unknown> {
 export interface PlayerResult {
   userId?: string;
   guestId?: string;
+  displayName?: string;
   score: number;
   rank: number;
 }
