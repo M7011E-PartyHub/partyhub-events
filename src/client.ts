@@ -1,4 +1,4 @@
-import amqplib, { Channel, ConsumeMessage } from "amqplib";
+import amqplib, { ConfirmChannel, ConsumeMessage } from "amqplib";
 import { randomUUID } from "crypto";
 import {
   EXCHANGE_NAME,
@@ -39,7 +39,7 @@ export class EventBus {
   private readonly maxReconnectDelayMs: number;
 
   private connection: AmqpConnection | null = null;
-  private channel: Channel | null = null;
+  private channel: ConfirmChannel | null = null;
   private isClosing = false;
   private reconnectAttempts = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -61,7 +61,7 @@ export class EventBus {
     const conn = await amqplib.connect(this.url);
 
     try {
-      const ch = await conn.createChannel();
+      const ch = await conn.createConfirmChannel();
 
       // Attach channel listeners immediately; unhandled channel "error" events crash Node
       ch.on("error", (err) => {
@@ -133,11 +133,27 @@ export class EventBus {
       data,
     };
 
+    const ch = this.channel;
     const payload = Buffer.from(JSON.stringify(envelope));
-    this.channel.publish(this.exchange, type, payload, {
-      persistent: true, // Writes message to disk so it survives RabbitMQ restarts
-      contentType: "application/json",
-      messageId: envelope.id,
+
+    await new Promise<void>((resolve, reject) => {
+      ch.publish(
+        this.exchange,
+        type,
+        payload,
+        {
+          persistent: true, // Writes message to disk so it survives RabbitMQ restarts
+          contentType: "application/json",
+          messageId: envelope.id,
+        },
+        (err) => {
+          if (err) {
+            reject(err);
+          } else {
+            resolve();
+          }
+        }
+      );
     });
 
     return envelope;
