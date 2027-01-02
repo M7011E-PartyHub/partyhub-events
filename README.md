@@ -5,7 +5,7 @@ Shared TypeScript RabbitMQ client and typed domain event contracts for **PartyHu
 ## Features
 
 - Typed `EventEnvelope<T>` (`id`, `type`, `occurredAt`, `version`, `data`)
-- Persistent publishing (`deliveryMode: 2`) to the `partyhub.events` topic exchange
+- Persistent publishing (`deliveryMode: 2`) with RabbitMQ publisher confirms (`createConfirmChannel()`) to the `partyhub.events` topic exchange
 - Automatic exponential-backoff reconnect on connection/channel drops
 - Consumer deduplication via pluggable `IdempotencyStore` (in-memory default; swap for PostgreSQL in production)
 - Dead-letter routing (`nack` without requeue to `partyhub.dlx` → `partyhub.dlq`) on handler failure
